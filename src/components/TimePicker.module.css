@@ -16,3 +16,5 @@
 .seg[aria-pressed='true'] { background: var(--ink); color: var(--bg); }
 
 .select { flex: 1 1 0; min-width: 0; padding: 0 8px; font-weight: 600; }
+/* 화면에서는 숨기고 스크린리더에는 읽히게 */
+.srOnly { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }

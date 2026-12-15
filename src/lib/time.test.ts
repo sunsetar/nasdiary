@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { endAfterStart, meridiemOf, withHour, withMeridiem, withMinute } from './time'
+import { isValidRange, meridiemOf, withHour, withMeridiem, withMinute } from './time'
 
 describe('24시간제 시간 선택', () => {
   it('시를 고르면 오전/오후가 저절로 정해진다', () => {
@@ -24,15 +24,23 @@ describe('24시간제 시간 선택', () => {
   })
 })
 
-describe('endAfterStart', () => {
-  it('끝이 시작보다 늦으면 그대로', () => {
-    expect(endAfterStart('09:00', '10:00')).toBe('10:00')
+describe('isValidRange', () => {
+  const base = { startDate: '2026-12-15', endDate: '2026-12-15', allDay: false, start: '09:00', end: '10:00' }
+  it('같은 날, 종료가 시작보다 늦으면 통과', () => {
+    expect(isValidRange(base)).toBe(true)
   })
-  it('끝이 시작보다 빠르거나 같으면 시작 1시간 뒤로', () => {
-    expect(endAfterStart('19:00', '10:00')).toBe('20:00')
-    expect(endAfterStart('14:30', '14:30')).toBe('15:30')
+  it('같은 날, 종료가 시작보다 빠르거나 같으면 실패', () => {
+    expect(isValidRange({ ...base, start: '19:00', end: '10:00' })).toBe(false)
+    expect(isValidRange({ ...base, end: '09:00' })).toBe(false)
   })
-  it('하루를 넘기지 않는다', () => {
-    expect(endAfterStart('23:30', '10:00')).toBe('23:55')
+  it('다음 날로 넘어가면 시간이 작아도 통과 (밤 10시 ~ 새벽 2시)', () => {
+    expect(isValidRange({ ...base, endDate: '2026-12-16', start: '22:00', end: '02:00' })).toBe(true)
+  })
+  it('종료 날짜가 시작 날짜보다 빠르면 실패', () => {
+    expect(isValidRange({ ...base, endDate: '2026-12-14', end: '23:00' })).toBe(false)
+    expect(isValidRange({ ...base, allDay: true, endDate: '2026-12-14' })).toBe(false)
+  })
+  it('종일 일정은 같은 날이어도 통과', () => {
+    expect(isValidRange({ ...base, allDay: true })).toBe(true)
   })
 })

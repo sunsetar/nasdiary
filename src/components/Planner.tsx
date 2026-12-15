@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useMemo, useState, type FormEvent } from 'react'
-import { formatDayLabel, monthGrid, shortTime, toDateKey, WEEKDAYS } from '../lib/calendar'
+import { dateKeysBetween, formatDayLabel, monthGrid, toDateKey, WEEKDAYS } from '../lib/calendar'
 import {
-  categoryColor, createEvent, deleteEvent, listEvents, updateEvent,
+  categoryColor, createEvent, describeEvent, endDateOf, deleteEvent, listEvents, updateEvent,
   type CalEvent, type EventInput,
 } from '../lib/events'
 import { errorMessage } from '../lib/errors'
@@ -53,7 +53,10 @@ export function Planner({ email, onSignOut }: Props) {
 
   const byDate = useMemo(() => {
     const map = new Map<string, CalEvent[]>()
-    for (const e of events) map.set(e.date, [...(map.get(e.date) ?? []), e])
+    // 여러 날 일정은 시작~종료 모든 날짜 칸에 넣는다
+    for (const e of events) {
+      for (const key of dateKeysBetween(e.date, endDateOf(e))) map.set(key, [...(map.get(key) ?? []), e])
+    }
     return map
   }, [events])
 
@@ -83,7 +86,7 @@ export function Planner({ email, onSignOut }: Props) {
     const title = quick.trim()
     if (!title) return
     try {
-      await createEvent({ title, date: selected, start_time: null, end_time: null, category: 'etc', memo: '' })
+      await createEvent({ title, date: selected, end_date: null, start_time: null, end_time: null, category: 'etc', memo: '' })
       setQuick('')
       await reload()
     } catch (err) {
@@ -156,22 +159,22 @@ export function Planner({ email, onSignOut }: Props) {
 
         <ul className={s.list}>
           {dayEvents.length === 0 && <li className={s.empty}>{loading ? '불러오는 중…' : '일정이 없어요.'}</li>}
-          {dayEvents.map((e) => (
-            <li key={e.id}>
-              <button className={s.item} style={{ background: categoryColor(e.category) }}
-                onClick={() => setDialog({ kind: 'edit', event: e })}>
-                <span className={s.time}>{e.start_time ? shortTime(e.start_time) : '종일'}</span>
-                <span>
-                  <span className={s.itemTitle}>{e.title}</span>
-                  {(e.end_time || e.memo) && (
-                    <span className={s.itemMeta}>
-                      {e.end_time ? `~ ${shortTime(e.end_time)}` : ''}{e.end_time && e.memo ? ' · ' : ''}{e.memo}
-                    </span>
-                  )}
-                </span>
-              </button>
-            </li>
-          ))}
+          {dayEvents.map((e) => {
+            const { time, range } = describeEvent(e, selected)
+            const meta = [range, e.memo].filter(Boolean).join(' · ')
+            return (
+              <li key={e.id}>
+                <button className={s.item} style={{ background: categoryColor(e.category) }}
+                  onClick={() => setDialog({ kind: 'edit', event: e })}>
+                  <span className={s.time}>{time}</span>
+                  <span>
+                    <span className={s.itemTitle}>{e.title}</span>
+                    {meta && <span className={s.itemMeta}>{meta}</span>}
+                  </span>
+                </button>
+              </li>
+            )
+          })}
         </ul>
 
         <button className="btn btn-dark" onClick={() => setDialog({ kind: 'new' })}>+ 새 일정</button>

@@ -38,13 +38,19 @@ export function withMinute(t: string, minute: number): string {
   return formatTime(parseTime(t).hour, minute)
 }
 
+
 /**
- * 시작 시간이 바뀌었을 때의 끝 시간.
- * 끝이 시작보다 늦으면 그대로 두고, 아니면 시작 1시간 뒤로 맞춘다 (최대 23:55).
+ * 시작~종료가 올바른지 검사한다. 날짜는 'YYYY-MM-DD', 시간은 'HH:MM'.
+ * 종일 일정은 종료 날짜가 시작 날짜보다 빠르지만 않으면 된다.
+ * 시간 일정은 종료 시각이 시작 시각보다 늦어야 한다.
  */
-export function endAfterStart(start: string, end: string): string {
-  if (end > start) return end
-  const { hour, minute } = parseTime(start)
-  const total = Math.min(hour * 60 + minute + 60, 23 * 60 + 55)
-  return formatTime(Math.floor(total / 60), total % 60)
+export function isValidRange(r: {
+  startDate: string
+  endDate: string
+  allDay: boolean
+  start: string
+  end: string
+}): boolean {
+  if (r.allDay) return r.endDate >= r.startDate
+  return `${r.endDate} ${r.end}` > `${r.startDate} ${r.start}`
 }

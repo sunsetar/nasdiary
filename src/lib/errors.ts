@@ -11,8 +11,11 @@ export function errorMessage(err: unknown, fallback: string): string {
     case '42P01':
     case 'PGRST205':
       return 'events 테이블이 없어요. Supabase SQL Editor 에서 supabase/schema.sql 을 실행해 주세요.'
+    case 'PGRST204':
+    case '42703':
+      return '데이터베이스 구조가 예전 버전이에요. Supabase SQL Editor 에서 supabase/schema.sql 전체를 다시 실행해 주세요.'
     case '23514':
-      return '입력값이 올바르지 않아요. (제목 길이, 시간 순서를 확인해 주세요)'
+      return '입력값이 올바르지 않아요. (제목 길이, 날짜 순서를 확인해 주세요)'
   }
   if (/jwt|token/i.test(e.message ?? '')) return '로그인이 만료됐어요. 로그아웃 후 다시 로그인해 주세요.'
   if (/failed to fetch|network/i.test(e.message ?? '')) return '서버에 연결하지 못했어요. 인터넷 연결과 .env 의 주소를 확인해 주세요.'

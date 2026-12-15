@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState, type FormEvent } from 'react'
 import { shortTime } from '../lib/calendar'
 import { errorMessage } from '../lib/errors'
-import { endAfterStart } from '../lib/time'
+import { isValidRange } from '../lib/time'
 import { TimePicker } from './TimePicker'
 import { CATEGORIES, type CalEvent, type Category, type EventInput } from '../lib/events'
 import s from './EventDialog.module.css'
@@ -20,7 +20,9 @@ interface Props {
 export function EventDialog({ event, defaultDate, onSave, onDelete, onClose }: Props) {
   const ref = useRef<HTMLDialogElement>(null)
   const [title, setTitle] = useState(event?.title ?? '')
+  // 처음에는 시작·종료 날짜 모두 선택한 날짜
   const [date, setDate] = useState(event?.date ?? defaultDate)
+  const [endDate, setEndDate] = useState(event?.end_date ?? event?.date ?? defaultDate)
   const [allDay, setAllDay] = useState(event ? !event.start_time : false)
   const [start, setStart] = useState(shortTime(event?.start_time ?? null) || '09:00')
   const [end, setEnd] = useState(shortTime(event?.end_time ?? null) || '10:00')
@@ -35,14 +37,16 @@ export function EventDialog({ event, defaultDate, onSave, onDelete, onClose }: P
 
   async function submit(e: FormEvent) {
     e.preventDefault()
-    if (!allDay && end <= start) {
-      setError('끝나는 시간은 시작 시간보다 늦어야 해요.')
+    if (!isValidRange({ startDate: date, endDate, allDay, start, end })) {
+      alert('설정한 날짜와 시간을 확인하세요')
       return
     }
     await run(() =>
       onSave({
         title: title.trim(),
         date,
+        // 같은 날이면 null 로 저장한다
+        end_date: endDate === date ? null : endDate,
         start_time: allDay ? null : start,
         end_time: allDay ? null : end,
         category,
@@ -75,23 +79,24 @@ export function EventDialog({ event, defaultDate, onSave, onDelete, onClose }: P
             value={title} onChange={(e) => setTitle(e.target.value)} />
         </label>
 
-        <label className="field">
-          날짜
-          <input className="input" type="date" required value={date} onChange={(e) => setDate(e.target.value)} />
-        </label>
-
         <label className={s.check}>
           <input type="checkbox" checked={allDay} onChange={(e) => setAllDay(e.target.checked)} />
           종일
         </label>
 
-        {!allDay && (
-          <div className={s.times}>
-            <TimePicker label="시작" value={start}
-              onChange={(v) => { setStart(v); setEnd((e) => endAfterStart(v, e)) }} />
-            <TimePicker label="끝" value={end} onChange={setEnd} />
-          </div>
-        )}
+        <fieldset className={s.when}>
+          <legend>시작</legend>
+          <input className="input" type="date" required aria-label="시작 날짜"
+            value={date} onChange={(e) => setDate(e.target.value)} />
+          {!allDay && <TimePicker label="시작" hideLegend value={start} onChange={setStart} />}
+        </fieldset>
+
+        <fieldset className={s.when}>
+          <legend>종료</legend>
+          <input className="input" type="date" required aria-label="종료 날짜"
+            value={endDate} onChange={(e) => setEndDate(e.target.value)} />
+          {!allDay && <TimePicker label="종료" hideLegend value={end} onChange={setEnd} />}
+        </fieldset>
 
         <fieldset className={s.cats}>
           <legend>분류</legend>

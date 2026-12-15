@@ -52,3 +52,22 @@ export function formatDayLabel(key: string): string {
   const d = parseDateKey(key)
   return `${d.getMonth() + 1}월 ${d.getDate()}일 ${WEEKDAYS[(d.getDay() + 6) % 7]}요일`
 }
+
+/** from~to (둘 다 포함) 사이의 날짜 키 목록. 너무 긴 기간은 limit 일까지만 */
+export function dateKeysBetween(from: string, to: string, limit = 366): string[] {
+  const keys: string[] = []
+  const d = parseDateKey(from)
+  for (let i = 0; i < limit; i++) {
+    const key = toDateKey(d)
+    if (key > to) break
+    keys.push(key)
+    d.setDate(d.getDate() + 1)
+  }
+  return keys
+}
+
+/** 'YYYY-MM-DD' → '12/15' */
+export function formatShortDate(key: string): string {
+  const d = parseDateKey(key)
+  return `${d.getMonth() + 1}/${d.getDate()}`
+}

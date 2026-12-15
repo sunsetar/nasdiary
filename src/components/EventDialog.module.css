@@ -13,7 +13,8 @@
 .dialog::backdrop { background: rgba(17, 17, 17, 0.45); }
 .form { display: flex; flex-direction: column; gap: 16px; padding: 24px 24px 0; }
 .title { margin: 0; font-family: var(--display); font-weight: 400; font-size: 32px; }
-.times { display: flex; flex-direction: column; gap: 14px; }
+.when { display: flex; flex-direction: column; gap: 8px; margin: 0; padding: 0; border: 0; min-width: 0; }
+.when legend { padding: 0; margin-bottom: 6px; font-weight: 800; font-size: 14px; }
 .check { display: flex; align-items: center; gap: 10px; min-height: 44px; font-weight: 800; }
 .check input { width: 20px; height: 20px; accent-color: var(--ink); }
 .cats { display: flex; flex-wrap: wrap; gap: 8px; margin: 0; padding: 0; border: 0; }
