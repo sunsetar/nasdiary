@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState, type FormEvent } from 'react'
 import { shortTime } from '../lib/calendar'
 import { errorMessage } from '../lib/errors'
+import { TimePicker } from './TimePicker'
 import { CATEGORIES, type CalEvent, type Category, type EventInput } from '../lib/events'
 import s from './EventDialog.module.css'
 
@@ -84,15 +85,9 @@ export function EventDialog({ event, defaultDate, onSave, onDelete, onClose }: P
         </label>
 
         {!allDay && (
-          <div className={s.row}>
-            <label className="field">
-              시작
-              <input className="input" type="time" required value={start} onChange={(e) => setStart(e.target.value)} />
-            </label>
-            <label className="field">
-              끝
-              <input className="input" type="time" required value={end} onChange={(e) => setEnd(e.target.value)} />
-            </label>
+          <div className={s.times}>
+            <TimePicker label="시작" value={start} onChange={setStart} />
+            <TimePicker label="끝" value={end} onChange={setEnd} />
           </div>
         )}
 

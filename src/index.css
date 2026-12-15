@@ -18,6 +18,8 @@
 }
 
 * { box-sizing: border-box; }
+/* 그림자·긴 글자 때문에 생기는 가로 스크롤을 막는다 (모바일) */
+html, body { overflow-x: clip; }
 body { margin: 0; min-height: 100vh; }
 button, input, select, textarea { font: inherit; color: inherit; }
 button { cursor: pointer; }
@@ -46,9 +48,22 @@ button:disabled { cursor: default; opacity: 0.6; }
   border: var(--border);
   background: var(--paper);
   font-weight: 400;
-  font-size: 15px;
+  /* 16px 미만이면 아이폰이 입력할 때 화면을 확대해서 가로 스크롤이 생긴다 */
+  font-size: 16px;
   border-radius: 0;
+  width: 100%;
+  min-width: 0;
+  max-width: 100%;
 }
+/* 아이폰 Safari: 날짜·시간 입력칸이 지정한 너비를 무시하고 넓어지는 문제 */
+input.input[type='date'] {
+  -webkit-appearance: none;
+  appearance: none;
+  display: flex;
+  align-items: center;
+}
+input.input::-webkit-date-and-time-value { text-align: left; }
+select.input { -webkit-appearance: none; appearance: none; background: var(--paper) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 12 12'%3E%3Cpath d='M2 4l4 4 4-4' fill='none' stroke='%23111' stroke-width='2'/%3E%3C/svg%3E") no-repeat right 8px center; padding-right: 26px; }
 textarea.input { padding: 10px 14px; min-height: 80px; resize: vertical; }
 
 .error {

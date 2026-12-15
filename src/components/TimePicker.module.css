@@ -1,0 +1,18 @@
+.picker { margin: 0; padding: 0; border: 0; min-width: 0; }
+.legend { padding: 0; margin-bottom: 6px; font-weight: 800; font-size: 14px; }
+.row { display: flex; gap: 8px; min-width: 0; }
+
+/* 오전/오후 버튼 묶음 */
+.segs { display: flex; flex: none; border: var(--border); }
+.seg {
+  min-height: 42px;
+  min-width: 52px;
+  padding: 0 10px;
+  border: 0;
+  background: var(--paper);
+  font-weight: 800;
+}
+.seg + .seg { border-left: var(--border); }
+.seg[aria-pressed='true'] { background: var(--ink); color: var(--bg); }
+
+.select { flex: 1 1 0; min-width: 0; padding: 0 8px; font-weight: 600; }
