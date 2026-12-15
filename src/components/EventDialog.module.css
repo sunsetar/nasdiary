@@ -1,13 +1,17 @@
 .dialog {
   width: min(480px, calc(100vw - 32px));
+  /* 아이폰 Safari 는 100vh 에 하단 도구막대 영역까지 넣으므로, 실제 보이는 높이(dvh)를 쓴다 */
   max-height: calc(100vh - 32px);
+  max-height: calc(100dvh - 32px);
+  overflow-y: auto;
+  overscroll-behavior: contain;
   padding: 0;
   border: var(--border);
   background: var(--paper);
   box-shadow: var(--shadow-lg);
 }
 .dialog::backdrop { background: rgba(17, 17, 17, 0.45); }
-.form { display: flex; flex-direction: column; gap: 16px; padding: 24px; }
+.form { display: flex; flex-direction: column; gap: 16px; padding: 24px 24px 0; }
 .title { margin: 0; font-family: var(--display); font-weight: 400; font-size: 32px; }
 .times { display: flex; flex-direction: column; gap: 14px; }
 .check { display: flex; align-items: center; gap: 10px; min-height: 44px; font-weight: 800; }
@@ -26,11 +30,29 @@
 }
 .cat:has(input:checked) { border-width: 3px; box-shadow: 3px 3px 0 var(--ink); font-weight: 800; }
 .cat input { accent-color: var(--ink); }
-.actions { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 4px; }
+/* 저장·취소 버튼은 스크롤해도 창 아래에 붙어 있다 */
+.actions {
+  position: sticky;
+  bottom: 0;
+  z-index: 1;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  margin: 4px -24px 0;
+  padding: 14px 24px calc(18px + env(safe-area-inset-bottom));
+  border-top: var(--border);
+  background: var(--paper);
+}
 .spacer { flex: 1; }
 
 /* 휴대폰: 화면 폭에 맞춘 모달 */
 @media (max-width: 640px) {
-  .dialog { width: calc(100vw - 16px); max-width: calc(100vw - 16px); }
-  .form { padding: 18px; }
+  .dialog {
+    width: calc(100vw - 16px);
+    max-width: calc(100vw - 16px);
+    max-height: calc(100vh - 16px);
+    max-height: calc(100dvh - 16px);
+  }
+  .form { padding: 18px 18px 0; }
+  .actions { margin: 4px -18px 0; padding: 12px 18px calc(14px + env(safe-area-inset-bottom)); }
 }

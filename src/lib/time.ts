@@ -37,3 +37,14 @@ export function withHour(t: string, hour: number): string {
 export function withMinute(t: string, minute: number): string {
   return formatTime(parseTime(t).hour, minute)
 }
+
+/**
+ * 시작 시간이 바뀌었을 때의 끝 시간.
+ * 끝이 시작보다 늦으면 그대로 두고, 아니면 시작 1시간 뒤로 맞춘다 (최대 23:55).
+ */
+export function endAfterStart(start: string, end: string): string {
+  if (end > start) return end
+  const { hour, minute } = parseTime(start)
+  const total = Math.min(hour * 60 + minute + 60, 23 * 60 + 55)
+  return formatTime(Math.floor(total / 60), total % 60)
+}
