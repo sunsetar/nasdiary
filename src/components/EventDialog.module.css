@@ -15,8 +15,29 @@
 .title { margin: 0; font-family: var(--display); font-weight: 400; font-size: 32px; }
 .when { display: flex; flex-direction: column; gap: 8px; margin: 0; padding: 0; border: 0; min-width: 0; }
 .when legend { padding: 0; margin-bottom: 6px; font-weight: 800; font-size: 14px; }
-.check { display: flex; align-items: center; gap: 10px; min-height: 44px; font-weight: 800; }
-.check input { width: 20px; height: 20px; accent-color: var(--ink); }
+/* 일정 종류 선택 (종일 / 시각만 / 시작~종료): 붙어 있는 버튼 묶음 */
+.modes { margin: 0; padding: 0; border: 0; min-width: 0; }
+.modes legend { padding: 0; margin-bottom: 6px; font-weight: 800; font-size: 14px; }
+.modeRow { display: flex; border: var(--border); }
+.mode {
+  flex: 1 1 0;
+  min-width: 0;
+  min-height: 46px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 0 6px;
+  background: var(--paper);
+  font-weight: 800;
+  font-size: 15px;
+  white-space: nowrap;
+  cursor: pointer;
+}
+.mode + .mode { border-left: var(--border); }
+.mode:has(input:checked) { background: var(--ink); color: var(--bg); }
+.mode:has(input:focus-visible) { outline: 3px solid #2f5bd3; outline-offset: -6px; }
+/* 라디오 동그라미는 숨기고 칸 전체를 버튼처럼 보이게 (키보드 선택은 그대로 됨) */
+.mode input { position: absolute; opacity: 0; width: 1px; height: 1px; }
 .cats { display: flex; flex-wrap: wrap; gap: 8px; margin: 0; padding: 0; border: 0; }
 .cats legend { padding: 0; margin-bottom: 6px; font-weight: 800; font-size: 14px; }
 .cat {

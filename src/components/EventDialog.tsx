@@ -6,6 +6,22 @@ import { TimePicker } from './TimePicker'
 import { CATEGORIES, type CalEvent, type Category, type EventInput } from '../lib/events'
 import s from './EventDialog.module.css'
 
+/** 일정 종류: 종일 / 시각만(종료 없음) / 시작~종료 */
+type Mode = 'allday' | 'point' | 'range'
+
+const MODES: { value: Mode; label: string }[] = [
+  { value: 'allday', label: '종일' },
+  { value: 'point', label: '시각만' },
+  { value: 'range', label: '시작~종료' },
+]
+
+/** 저장된 일정에서 종류를 알아낸다 */
+function modeOf(event: CalEvent | null): Mode {
+  if (!event) return 'point' // 새 일정 기본값
+  if (!event.start_time) return 'allday'
+  return event.end_time ? 'range' : 'point'
+}
+
 interface Props {
   /** 수정할 일정. 없으면 새 일정 */
   event: CalEvent | null
@@ -23,7 +39,7 @@ export function EventDialog({ event, defaultDate, onSave, onDelete, onClose }: P
   // 처음에는 시작·종료 날짜 모두 선택한 날짜
   const [date, setDate] = useState(event?.date ?? defaultDate)
   const [endDate, setEndDate] = useState(event?.end_date ?? event?.date ?? defaultDate)
-  const [allDay, setAllDay] = useState(event ? !event.start_time : false)
+  const [mode, setMode] = useState<Mode>(modeOf(event))
   const [start, setStart] = useState(shortTime(event?.start_time ?? null) || '09:00')
   const [end, setEnd] = useState(shortTime(event?.end_time ?? null) || '10:00')
   const [category, setCategory] = useState<Category>(event?.category ?? 'work')
@@ -37,7 +53,8 @@ export function EventDialog({ event, defaultDate, onSave, onDelete, onClose }: P
 
   async function submit(e: FormEvent) {
     e.preventDefault()
-    if (!isValidRange({ startDate: date, endDate, allDay, start, end })) {
+    // 시각만 일정은 종료가 없으므로 검사하지 않는다
+    if (mode !== 'point' && !isValidRange({ startDate: date, endDate, allDay: mode === 'allday', start, end })) {
       alert('설정한 날짜와 시간을 확인하세요')
       return
     }
@@ -45,10 +62,10 @@ export function EventDialog({ event, defaultDate, onSave, onDelete, onClose }: P
       onSave({
         title: title.trim(),
         date,
-        // 같은 날이면 null 로 저장한다
-        end_date: endDate === date ? null : endDate,
-        start_time: allDay ? null : start,
-        end_time: allDay ? null : end,
+        // 시각만 일정이거나 같은 날이면 null 로 저장한다
+        end_date: mode === 'point' || endDate === date ? null : endDate,
+        start_time: mode === 'allday' ? null : start,
+        end_time: mode === 'range' ? end : null,
         category,
         memo: memo.trim(),
       }),
@@ -79,24 +96,34 @@ export function EventDialog({ event, defaultDate, onSave, onDelete, onClose }: P
             value={title} onChange={(e) => setTitle(e.target.value)} />
         </label>
 
-        <label className={s.check}>
-          <input type="checkbox" checked={allDay} onChange={(e) => setAllDay(e.target.checked)} />
-          종일
-        </label>
+        <fieldset className={s.modes}>
+          <legend>일정 종류</legend>
+          <div className={s.modeRow}>
+            {MODES.map((m) => (
+              <label key={m.value} className={s.mode}>
+                <input type="radio" name="mode" value={m.value}
+                  checked={mode === m.value} onChange={() => setMode(m.value)} />
+                {m.label}
+              </label>
+            ))}
+          </div>
+        </fieldset>
 
         <fieldset className={s.when}>
-          <legend>시작</legend>
-          <input className="input" type="date" required aria-label="시작 날짜"
+          <legend>{mode === 'point' ? '날짜·시간' : '시작'}</legend>
+          <input className="input" type="date" required aria-label={mode === 'point' ? '날짜' : '시작 날짜'}
             value={date} onChange={(e) => setDate(e.target.value)} />
-          {!allDay && <TimePicker label="시작" hideLegend value={start} onChange={setStart} />}
+          {mode !== 'allday' && <TimePicker label="시작" hideLegend value={start} onChange={setStart} />}
         </fieldset>
 
-        <fieldset className={s.when}>
-          <legend>종료</legend>
-          <input className="input" type="date" required aria-label="종료 날짜"
-            value={endDate} onChange={(e) => setEndDate(e.target.value)} />
-          {!allDay && <TimePicker label="종료" hideLegend value={end} onChange={setEnd} />}
-        </fieldset>
+        {mode !== 'point' && (
+          <fieldset className={s.when}>
+            <legend>종료</legend>
+            <input className="input" type="date" required aria-label="종료 날짜"
+              value={endDate} onChange={(e) => setEndDate(e.target.value)} />
+            {mode === 'range' && <TimePicker label="종료" hideLegend value={end} onChange={setEnd} />}
+          </fieldset>
+        )}
 
         <fieldset className={s.cats}>
           <legend>분류</legend>
