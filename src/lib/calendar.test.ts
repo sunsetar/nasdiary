@@ -1,6 +1,9 @@
-import { describe, expect, it } from 'vitest'
+import { describe, expect, it, vi } from 'vitest'
 import { formatDayLabel, monthGrid, shortTime, toDateKey } from './calendar'
 import { sortEvents, type CalEvent } from './events'
+
+// 테스트에서는 실제 Supabase 에 연결하지 않는다
+vi.mock('./supabase', () => ({ supabase: null }))
 
 describe('monthGrid', () => {
   it('2026년 12월: 화요일 시작, 11/30부터 5주', () => {

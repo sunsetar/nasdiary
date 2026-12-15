@@ -4,6 +4,7 @@ import {
   categoryColor, createEvent, deleteEvent, listEvents, updateEvent,
   type CalEvent, type EventInput,
 } from '../lib/events'
+import { errorMessage } from '../lib/errors'
 import { EventDialog } from './EventDialog'
 import s from './Planner.module.css'
 
@@ -38,7 +39,7 @@ export function Planner({ email, onSignOut }: Props) {
       setEvents(await listEvents(cells[0].key, cells[cells.length - 1].key))
       setError(null)
     } catch (err) {
-      setError(err instanceof Error ? err.message : '일정을 불러오지 못했어요.')
+      setError(errorMessage(err, '일정을 불러오지 못했어요.'))
     } finally {
       setLoadedFrom(cells[0].key)
     }
@@ -86,7 +87,7 @@ export function Planner({ email, onSignOut }: Props) {
       setQuick('')
       await reload()
     } catch (err) {
-      setError(err instanceof Error ? err.message : '추가하지 못했어요.')
+      setError(errorMessage(err, '추가하지 못했어요.'))
     }
   }
 

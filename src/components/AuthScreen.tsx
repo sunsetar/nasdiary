@@ -73,7 +73,7 @@ export function AuthScreen() {
 
 /** Supabase 인증 오류 메시지를 한국어로 바꾼다 */
 function translateAuthError(err: unknown): string {
-  const msg = err instanceof Error ? err.message : String(err)
+  const msg = (err as { message?: string })?.message ?? String(err)
   if (/invalid login credentials/i.test(msg)) return '이메일 또는 비밀번호가 올바르지 않아요.'
   if (/email not confirmed/i.test(msg)) return '이메일 인증을 먼저 완료해 주세요.'
   if (/already registered/i.test(msg)) return '이미 가입된 이메일이에요.'

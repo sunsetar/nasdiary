@@ -19,6 +19,10 @@ create table if not exists public.events (
 
 create index if not exists events_user_date_idx on public.events (user_id, date);
 
+-- 테이블 권한: 로그인한 사용자(authenticated)만 접근한다. 비로그인(anon)은 권한 없음.
+-- 최근 Supabase 프로젝트는 새 테이블에 권한을 자동으로 주지 않으므로 직접 부여한다.
+grant select, insert, update, delete on public.events to authenticated;
+
 -- 행 수준 보안: 각 사용자는 자기 일정만 보고 고칠 수 있다.
 alter table public.events enable row level security;
 

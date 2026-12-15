@@ -1,6 +1,10 @@
 import { createClient, type SupabaseClient } from '@supabase/supabase-js'
 
-const url = import.meta.env.VITE_SUPABASE_URL as string | undefined
+// 대시보드에서 복사할 때 딸려 오는 '/rest/v1/' 같은 경로는 잘라내고 기본 주소만 쓴다
+const url = (import.meta.env.VITE_SUPABASE_URL as string | undefined)?.replace(
+  /^(https?:\/\/[^/]+).*$/,
+  '$1',
+)
 const anonKey = import.meta.env.VITE_SUPABASE_ANON_KEY as string | undefined
 
 /**

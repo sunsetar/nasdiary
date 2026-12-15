@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState, type FormEvent } from 'react'
 import { shortTime } from '../lib/calendar'
+import { errorMessage } from '../lib/errors'
 import { CATEGORIES, type CalEvent, type Category, type EventInput } from '../lib/events'
 import s from './EventDialog.module.css'
 
@@ -56,7 +57,7 @@ export function EventDialog({ event, defaultDate, onSave, onDelete, onClose }: P
       await task()
       onClose()
     } catch (err) {
-      setError(err instanceof Error ? err.message : '저장하지 못했어요.')
+      setError(errorMessage(err, '저장하지 못했어요.'))
       setBusy(false)
     }
   }
